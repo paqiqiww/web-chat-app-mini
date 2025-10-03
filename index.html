@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat App Mini</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url('background.jpg') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .chat-container {
+      width: 400px;
+      height: 600px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .chat-header {
+      background: rgba(0, 119, 182, 0.9);
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .message {
+      padding: 10px 15px;
+      border-radius: 12px;
+      max-width: 70%;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    .sent {
+      align-self: flex-end;
+      background: #0077b6;
+      color: white;
+    }
+    .received {
+      align-self: flex-start;
+      background: #e0e0e0;
+      color: #333;
+    }
+    .chat-input {
+      display: flex;
+      padding: 10px;
+      background: rgba(255,255,255,0.8);
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 20px;
+      outline: none;
+      font-size: 14px;
+    }
+    .chat-input button {
+      margin-left: 8px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 20px;
+      background: #0077b6;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .chat-input button:hover {
+      background: #023e8a;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">💬 Chat App Mini</div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Tulis pesan...">
+      <button onclick="sendMessage()">Kirim</button>
+    </div>
+  </div>
+
+  <script>
+    const chatMessages = document.getElementById("chatMessages");
+    const chatInput = document.getElementById("chatInput");
+
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if (text === "") return;
+
+      // pesan user
+      const userMessage = document.createElement("div");
+      userMessage.classList.add("message", "sent");
+      userMessage.textContent = text;
+      chatMessages.appendChild(userMessage);
+
+      chatInput.value = "";
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      // balasan bot
+      setTimeout(() => {
+        const botMessage = document.createElement("div");
+        botMessage.classList.add("message", "received");
+        botMessage.textContent = getBotReply(text);
+        chatMessages.appendChild(botMessage);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }, 800);
+    }
+
+    // fungsi balasan lebih natural
+    function getBotReply(message) {
+      const msg = message.toLowerCase();
+
+      if (msg.includes("hai") || msg.includes("halo")) {
+        return "Hai juga! 👋 Apa kabar?";
+      }
+      if (msg.includes("apa kabar")) {
+        return "Aku baik, makasih! Kamu gimana?";
+      }
+      if (msg.includes("siapa kamu")) {
+        return "Aku bot mini buatanmu 🤖.";
+      }
+      if (msg.includes("lagi apa")) {
+        return "Aku lagi nungguin kamu chat 😊.";
+      }
+      if (msg.includes("makasih")) {
+        return "Sama-sama! 🙌";
+      }
+      if (msg.includes("bye") || msg.includes("dadah")) {
+        return "Dadah 👋, sampai ketemu lagi!";
+      }
+
+      // default balasan
+      return "Hmm... aku belum ngerti itu 😅.";
+    }
+
+    // enter untuk kirim
+    chatInput.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>

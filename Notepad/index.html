@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catatan Harian</title>
+  <style>
+    /* Background */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: url('background.jpg') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* Card transparan (glass effect) */
+    .container {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      color: #fff;
+      padding: 25px;
+      border-radius: 16px;
+      width: 400px;
+      max-height: 90vh;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      animation: fadeIn 0.6s ease-in-out;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      margin: 0 0 15px;
+      text-align: center;
+      color: #ffdd00;
+      font-size: 24px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .input-section {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    button.add {
+      border: none;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      cursor: pointer;
+      background: #ffdd00;
+      color: #333;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      transition: 0.3s;
+    }
+    button.add:hover {
+      background: #ffc300;
+      transform: scale(1.1);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      overflow-y: auto;
+      flex: 1;
+      scrollbar-width: thin;
+      scrollbar-color: #ffdd00 #2a5298;
+    }
+    ul::-webkit-scrollbar { width: 8px; }
+    ul::-webkit-scrollbar-thumb {
+      background: #ffdd00;
+      border-radius: 6px;
+    }
+
+    li {
+      background: rgba(255,255,255,0.2);
+      margin-bottom: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    li.completed {
+      text-decoration: line-through;
+      background: rgba(0,255,150,0.3);
+      color: #dff;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+    .actions button {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .delete {
+      background: #e63946;
+      color: #fff;
+    }
+    .delete:hover { background: #b71c1c; }
+    .done {
+      background: #06d6a0;
+      color: #fff;
+    }
+    .done:hover { background: #058b6e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📒 Catatan Harian</h1>
+    <div class="input-section">
+      <input type="text" id="noteInput" placeholder="Tulis catatan...">
+      <button class="add" onclick="addNote()">+</button>
+    </div>
+    <ul id="noteList"></ul>
+  </div>
+
+  <script>
+    const noteInput = document.getElementById("noteInput");
+    const noteList = document.getElementById("noteList");
+
+    let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+    function renderNotes() {
+      noteList.innerHTML = "";
+      notes.forEach((note, index) => {
+        const li = document.createElement("li");
+        li.textContent = note.text;
+        if (note.completed) li.classList.add("completed");
+
+        const actions = document.createElement("div");
+        actions.classList.add("actions");
+
+        const doneBtn = document.createElement("button");
+        doneBtn.textContent = "✔";
+        doneBtn.classList.add("done");
+        doneBtn.onclick = () => toggleComplete(index);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "🗑";
+        deleteBtn.classList.add("delete");
+        deleteBtn.onclick = () => deleteNote(index);
+
+        actions.appendChild(doneBtn);
+        actions.appendChild(deleteBtn);
+        li.appendChild(actions);
+        noteList.appendChild(li);
+      });
+      localStorage.setItem("notes", JSON.stringify(notes));
+    }
+
+    function addNote() {
+      const text = noteInput.value.trim();
+      if (text === "") return;
+      notes.push({ text, completed: false });
+      noteInput.value = "";
+      renderNotes();
+    }
+
+    function toggleComplete(index) {
+      notes[index].completed = !notes[index].completed;
+      renderNotes();
+    }
+
+    function deleteNote(index) {
+      notes.splice(index, 1);
+      renderNotes();
+    }
+
+    renderNotes();
+  </script>
+</body>
+</html>
